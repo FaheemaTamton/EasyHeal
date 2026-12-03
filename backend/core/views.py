@@ -209,7 +209,7 @@ def scan_prescription(request):
 
         image = request.FILES["prescription"]
 
-        # Create Prescription linked to Patient
+        # ✅ Create Prescription linked to Patient
         prescription = Prescription.objects.create(
             patient=patient,
             image=image,
@@ -471,70 +471,3 @@ def delete_patient(request, id):
     return JsonResponse({
         "success": True
     })
-
-
-#alarm view
-from django.utils import timezone
-from django.http import JsonResponse
-from datetime import datetime
-
-def check_alarm(request):
-
-    now = timezone.localtime()
-    today = now.date()
-    current_time = now.time()
-
-    alarm = Alarm.objects.filter(
-        alarm_date=today,
-        alarm_time__lte=current_time,
-        is_taken=False
-    ).select_related(
-        "medicine",
-        "prescription",
-        "prescription__patient"
-    ).first()
-
-    if alarm:
-        return JsonResponse({
-            "active": True,
-            "alarm_id": alarm.id,
-            "patient_name": alarm.prescription.patient.name,
-            "medicine_name": alarm.medicine.name,
-            "dosage": alarm.medicine.dosage,
-        })
-
-    return JsonResponse({"active": False})
-
-from django.views.decorators.csrf import csrf_exempt
-
-@csrf_exempt
-def mark_taken(request, alarm_id):
-
-    if request.method == "POST":
-
-        alarm = Alarm.objects.get(id=alarm_id)
-        alarm.is_taken = True
-        alarm.save()
-
-        return JsonResponse({"success": True})
-
-    return JsonResponse({"error": "Invalid request"}, status=400)
-
-from datetime import timedelta
-
-@csrf_exempt
-def snooze_alarm(request, alarm_id):
-
-    if request.method == "POST":
-
-        alarm = Alarm.objects.get(id=alarm_id)
-
-        now = timezone.localtime()
-        new_time = (now + timedelta(minutes=5)).time()
-
-        alarm.alarm_time = new_time
-        alarm.save()
-
-        return JsonResponse({"success": True})
-
-    return JsonResponse({"error": "Invalid request"}, status=400)

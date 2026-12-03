@@ -9,4 +9,3 @@ result = extract_medicine_details(image_path)
 
 print("===== RAW MODEL OUTPUT =====")
 print(result)
-

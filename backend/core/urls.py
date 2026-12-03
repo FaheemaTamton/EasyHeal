@@ -52,10 +52,6 @@ urlpatterns = [
     views.delete_patient,
     name="delete_patient"
 ),
-  
-   path("check-alarm/", views.check_alarm, name="check_alarm"),
-   path("mark-taken/<int:alarm_id>/", views.mark_taken, name="mark_taken"),
-   path("snooze-alarm/<int:alarm_id>/", views.snooze_alarm, name="snooze_alarm"),
 
 
 
